@@ -1,0 +1,97 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "voltsense-ai"
+version = "0.1.0"
+description = "EV Battery SOH/RUL Prediction, Degradation Simulation and Intelligent Charging Recommendations"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "VoltSense Team" }]
+
+dependencies = [
+    # Data
+    "pandas>=2.1",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pyarrow>=14.0",
+    "h5py>=3.10",          # NASA .mat v7.3 (HDF5-based)
+    "mat73>=0.65",         # NASA .mat v7.3 reader
+    "scikit-learn>=1.4",
+    # Backend
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.27",
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "psycopg2-binary>=2.9",
+    "pydantic>=2.5",
+    "pydantic-settings>=2.1",
+    "python-dotenv>=1.0",
+    # Utilities
+    "PyYAML>=6.0",
+    "loguru>=0.7",
+    "tqdm>=4.66",
+    "click>=8.1",
+    "httpx>=0.26",
+]
+
+[project.optional-dependencies]
+ml = [
+    "torch>=2.2",
+    "matplotlib>=3.8",
+    "seaborn>=0.13",
+    "jupyter>=1.0",
+    "notebook>=7.0",
+    "ipykernel>=6.29",
+    "dvc>=3.40",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=4.1",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.3",
+    "black>=24.0",
+    "mypy>=1.8",
+    "httpx>=0.26",
+]
+
+[project.scripts]
+voltsense = "ml.src.data.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ml*", "backend*"]
+
+# ── Ruff ─────────────────────────────────────────────────────
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.per-file-ignores]
+"__init__.py" = ["F401"]
+"*/tests/*" = ["S101"]
+
+# ── Black ─────────────────────────────────────────────────────
+[tool.black]
+target-version = ["py311"]
+line-length = 100
+
+# ── Pytest ───────────────────────────────────────────────────
+[tool.pytest.ini_options]
+testpaths = ["ml/tests", "backend/tests"]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+addopts = "-v --tb=short"
+asyncio_mode = "auto"
+
+# ── MyPy ─────────────────────────────────────────────────────
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true

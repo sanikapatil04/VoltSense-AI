@@ -1,0 +1,43 @@
+stages:
+  train:
+    cmd: python -m ml.src.models.cli train --no-mlflow --no-shap --no-onnx
+    deps:
+      - data/processed/discharge_cycles.parquet
+      - data/processed/cycle_features.parquet
+      - ml/src/models/baseline.py
+      - ml/src/models/tree_model.py
+      - ml/src/models/lstm_model.py
+      - ml/src/models/feature_prep.py
+      - ml/src/evaluation/evaluator.py
+      - ml/configs/model.yaml
+    outs:
+      - ml/models/saved
+      - docs/model_comparison.csv
+
+  ingest:
+    cmd: python -m ml.src.data.cli ingest
+      --raw-data-dir data/raw/nasa
+      --processed-dir data/processed
+      --interim-dir data/interim
+      --config ml/configs/dataset.yaml
+    deps:
+      - data/raw/nasa
+      - ml/src/data/loader.py
+      - ml/src/data/preprocessing.py
+      - ml/src/data/soh_rul.py
+      - ml/src/features/engineering.py
+      - ml/src/data/pipeline.py
+      - ml/configs/dataset.yaml
+    outs:
+      - data/processed/discharge_cycles.parquet
+      - data/processed/cycle_features.parquet
+      - data/interim/cycles_summary_raw.parquet
+
+  eda:
+    cmd: python ml/notebooks/01_eda_battery_degradation.py
+    deps:
+      - data/processed/discharge_cycles.parquet
+      - data/processed/cycle_features.parquet
+      - ml/notebooks/01_eda_battery_degradation.py
+    outs:
+      - docs/plots

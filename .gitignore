@@ -1,0 +1,88 @@
+# ── Python ──────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+*.whl
+
+# ── Virtual environments ─────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ── Environment & secrets ────────────────────────────────────
+.env
+*.env
+!.env.example
+
+# ── Databases & local backups ────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.bak
+*.bak-*
+
+# ── Data (managed by DVC) ───────────────────────────────────
+data/raw/
+data/interim/
+data/processed/
+# DVC pointers are committed; actual data is not
+!data/**/*.dvc
+!data/.gitignore
+
+# ── Jupyter ──────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ── Coverage & test artefacts ────────────────────────────────
+.coverage
+htmlcov/
+.pytest_cache/
+coverage.xml
+*.cover
+
+# ── Ruff / Black cache ───────────────────────────────────────
+.ruff_cache/
+.black_cache/
+
+# ── MyPy ─────────────────────────────────────────────────────
+.mypy_cache/
+
+# ── IDEs ─────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── OS ───────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Docker ───────────────────────────────────────────────────
+*.log
+
+# ── DVC ──────────────────────────────────────────────────────
+/tmp/
+
+# ── Alembic ──────────────────────────────────────────────────
+# Migrations are committed; compiled *.pyc are not
+
+# ── Model artefacts (tracked by DVC) ─────────────────────────
+ml/models/*.pt
+ml/models/*.pkl
+ml/models/*.joblib
+
+# Node
+node_modules/
+dist/

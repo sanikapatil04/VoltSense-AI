@@ -1,0 +1,122 @@
+# VoltSense AI — Simulation configuration
+#
+# Semi-empirical Arrhenius + power-law capacity fade model.
+# Parameters calibrated against NASA PCoE B0005/B0006/B0007 discharge data
+# where operating conditions are sufficiently comparable.
+#
+# ASSUMPTION: Constant-current cycling at ~24 °C ambient, 2.0 Ah LiCoO₂ 18650.
+# Any deviation from these conditions constitutes MODEL EXTRAPOLATION.
+
+model:
+  # Arrhenius pre-exponential (capacity fade per cycle at reference T)
+  # Calibrated: optimised to minimise RMSE vs NASA capacity curves.
+  A_arrhenius: 3.5e-4
+
+  # Activation energy / R  [K]  (Ea/R — dimensionless ratio)
+  # Assumption: typical LiCoO₂ solid-electrolyte-interphase growth.
+  Ea_over_R: 6000.0
+
+  # Reference temperature [K] at which A_arrhenius was fitted
+  T_ref_K: 297.15   # 24 °C
+
+  # C-rate stress exponent (power law)
+  c_rate_exponent: 0.5
+
+  # Reference C-rate used for normalisation
+  c_rate_ref: 0.5
+
+  # Depth-of-Discharge exponent
+  dod_exponent: 1.2
+
+  # Reference DoD for normalisation (fraction)
+  dod_ref: 0.8
+
+  # Upper voltage cutoff stress — extra fade per 0.1 V above 4.1 V
+  v_upper_stress_per_100mV: 0.0005
+
+  # Initial capacity (Ah) — matches NASA B0005–B0007 nominal
+  initial_capacity_ah: 2.0
+
+  # End-of-life SOH threshold (fraction)
+  eol_threshold: 0.70
+
+  # Random seed for Monte-Carlo uncertainty bounds
+  random_seed: 42
+
+# Calibration settings
+calibration:
+  # Whether to run scipy calibration at import (slow; cache result)
+  run_on_import: false
+  # Path where calibrated params are saved
+  calibrated_params_path: ml/models/saved/sim_calibrated_params.json
+  # Tolerance for scipy.optimize
+  ftol: 1e-6
+  max_iter: 2000
+
+# Scenario presets
+scenarios:
+  daily_slow_charge:
+    name: "Daily Commute — Slow Charge"
+    charge_c_rate: 0.5
+    discharge_c_rate: 1.0
+    temperature_c: 25.0
+    dod: 0.80
+    v_upper: 4.20
+    v_lower: 2.75
+    n_cycles: 1000
+    label: MODEL_EXTRAPOLATION
+
+  daily_fast_charge:
+    name: "Daily Fast Charge"
+    charge_c_rate: 2.0
+    discharge_c_rate: 1.0
+    temperature_c: 25.0
+    dod: 0.80
+    v_upper: 4.20
+    v_lower: 2.75
+    n_cycles: 1000
+    label: MODEL_EXTRAPOLATION
+
+  hot_climate:
+    name: "Hot Climate Operation"
+    charge_c_rate: 0.5
+    discharge_c_rate: 1.0
+    temperature_c: 40.0
+    dod: 0.80
+    v_upper: 4.20
+    v_lower: 2.75
+    n_cycles: 1000
+    label: MODEL_EXTRAPOLATION
+
+  cold_climate:
+    name: "Cold Climate Operation"
+    charge_c_rate: 0.5
+    discharge_c_rate: 1.0
+    temperature_c: 5.0
+    dod: 0.80
+    v_upper: 4.20
+    v_lower: 2.75
+    n_cycles: 1000
+    label: MODEL_EXTRAPOLATION
+
+  mixed:
+    name: "Mixed Operating Conditions"
+    charge_c_rate: 1.0
+    discharge_c_rate: 1.0
+    temperature_c: 25.0
+    dod: 0.70
+    v_upper: 4.15
+    v_lower: 2.80
+    n_cycles: 1000
+    label: MODEL_EXTRAPOLATION
+
+  nasa_reference:
+    name: "NASA Reference (Calibration Conditions)"
+    charge_c_rate: 0.5
+    discharge_c_rate: 2.0
+    temperature_c: 24.0
+    dod: 1.00
+    v_upper: 4.20
+    v_lower: 2.70
+    n_cycles: 600
+    label: CALIBRATION_CONDITIONS

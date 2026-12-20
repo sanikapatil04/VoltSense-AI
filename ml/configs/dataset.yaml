@@ -1,0 +1,47 @@
+# VoltSense AI — Dataset configuration
+
+nasa_battery:
+  # Cells available in the NASA PCoE dataset
+  cell_ids:
+    - B0005
+    - B0006
+    - B0007
+    - B0018
+
+  # End-of-life threshold (fraction of initial capacity)
+  eol_soh_threshold: 0.70
+
+  # Nominal capacity used as fallback if first-cycle measurement is unreliable (Ah)
+  nominal_capacity_ah: 2.0
+
+  # Number of initial cycles to skip for capacity normalisation warm-up
+  capacity_normalisation_warmup_cycles: 3
+
+  # Minimum number of cycles a cell must have to be included
+  min_cycles_per_cell: 20
+
+  # Raw data directory (relative to repo root)
+  raw_data_dir: data/raw/nasa
+
+  # Processed output directory
+  processed_data_dir: data/processed
+
+  # Interim directory
+  interim_data_dir: data/interim
+
+cycle_types:
+  charge: "charge"
+  discharge: "discharge"
+  impedance: "impedance"
+
+voltage_thresholds:
+  # Thresholds used for time-to-voltage feature engineering (Volts)
+  discharge: [3.8, 3.5, 3.2, 3.0, 2.7]
+  charge: [3.8, 4.0, 4.1, 4.2]
+
+temperature:
+  ambient_default_celsius: 24.0
+
+parquet:
+  compression: snappy
+  row_group_size: 50000

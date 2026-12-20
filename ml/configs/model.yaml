@@ -1,0 +1,100 @@
+# VoltSense AI — Model configuration
+
+random_seed: 42
+
+# ── Feature columns used for modelling ───────────────────────────────────────
+feature_columns:
+  - cycle_index
+  - discharge_duration_s
+  - mean_temperature_c
+  - min_temperature_c
+  - max_temperature_c
+  - mean_voltage_v
+  - min_voltage_v
+  - max_voltage_v
+  - voltage_drop_v
+  - mean_current_a
+  - capacity_ah
+
+# Optional features included when present in data
+optional_feature_columns:
+  - impedance_re_ohm
+  - impedance_rct_ohm
+  - voltage_drop_slope_v_per_s
+  - ica_peak_dqdv
+  - ica_valley_dqdv
+  - ica_peak_voltage_v
+  - time_to_3_8v_s
+  - time_to_3_5v_s
+  - time_to_3_2v_s
+  - time_to_3_0v_s
+  - time_to_2_7v_s
+
+target_soh: soh_pct
+target_rul: rul_cycles
+
+# ── Gradient Boosting (sklearn) ───────────────────────────────────────────────
+gradient_boosting:
+  n_estimators: 300
+  max_depth: 4
+  learning_rate: 0.05
+  subsample: 0.8
+  min_samples_leaf: 5
+  random_state: 42
+
+# ── XGBoost (optional — requires xgboost package) ────────────────────────────
+xgboost:
+  n_estimators: 300
+  max_depth: 4
+  learning_rate: 0.05
+  subsample: 0.8
+  colsample_bytree: 0.8
+  reg_alpha: 0.1
+  reg_lambda: 1.0
+  min_child_weight: 5
+  random_state: 42
+  tree_method: hist
+
+# ── Optuna hyperparameter search (xgboost only) ───────────────────────────────
+optuna:
+  enabled: false          # set true only after basic evaluation pipeline works
+  n_trials: 50
+  timeout_seconds: 300
+  metric: rmse            # minimise RMSE on validation fold
+
+# ── LSTM ─────────────────────────────────────────────────────────────────────
+lstm:
+  sequence_length: 30     # number of consecutive cycles per input window
+  hidden_size: 64
+  num_layers: 2
+  dropout: 0.3
+  batch_size: 32
+  max_epochs: 150
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  patience: 20            # early stopping patience
+  random_seed: 42
+  clip_grad_norm: 1.0
+
+# ── Evaluation ────────────────────────────────────────────────────────────────
+evaluation:
+  validation_strategy: loco   # loco | grouped_kfold
+  n_splits: 4                 # used only for grouped_kfold
+  mape_min_denominator: 1.0   # avoid division by near-zero SOH values
+
+# ── Artefact paths ────────────────────────────────────────────────────────────
+artefacts:
+  model_dir: ml/models/saved
+  plots_dir: docs/plots
+  report_dir: docs
+
+# ── MLflow ───────────────────────────────────────────────────────────────────
+mlflow:
+  experiment_name: voltsense-battery-health
+  tracking_uri: mlruns       # local filesystem tracking
+
+# ── ONNX ─────────────────────────────────────────────────────────────────────
+onnx:
+  output_dir: ml/models/onnx
+  opset_version: 17
+  quantize: false

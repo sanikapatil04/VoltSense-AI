@@ -1,0 +1,23 @@
+{
+  "params": {
+    "A_arrhenius": 0.0010931405535917864,
+    "Ea_over_R": 395.0270177313063,
+    "T_ref_K": 297.15,
+    "c_rate_exponent": 0.13448943008108447,
+    "c_rate_ref": 0.5,
+    "dod_exponent": 3.4465312214687156,
+    "dod_ref": 0.8,
+    "v_upper_stress_per_100mV": 9.211218446362842e-05,
+    "initial_capacity_ah": 2.0,
+    "eol_threshold": 0.7
+  },
+  "calibration_rmse_ah": 0.046399645847330216,
+  "calibration_cells": [
+    "B0005",
+    "B0006",
+    "B0007"
+  ],
+  "n_cycles_used": 168,
+  "scipy_success": true,
+  "note": "Calibrated against NASA PCoE B0005/B0006/B0007. Valid only at ~24\u00b0C, 0.5C charge, 2C discharge, full DoD."
+}
