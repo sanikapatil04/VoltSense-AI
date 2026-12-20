@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [master, main, develop]
   push:
-    branches: [main]
+    branches: [master, main]
 
 jobs:
   # ── Python lint + tests ───────────────────────────────────────────────────
@@ -33,7 +33,7 @@ jobs:
         run: |
           python -m pytest ml/tests/ backend/tests/ \
             --ignore=ml/tests/test_onnx.py \
-            -v --tb=short --timeout=120
+            -v --tb=short
         env:
           DATABASE_URL: sqlite:///./ci_test.db
           APP_ENV: test

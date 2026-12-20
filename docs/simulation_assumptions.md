@@ -26,10 +26,11 @@ SOH(n) = Q(n) / Q₀ × 100
 | Item | Value |
 |------|-------|
 | **Calibration cells** | B0005, B0006, B0007 (NASA PCoE) |
-| **Excluded cell** | B0018 (only ~130 cycles; different ageing trajectory) |
+| **Excluded cell** | B0018 (132 discharge cycles; different ageing trajectory) |
 | **Method** | scipy.optimize.minimize, Nelder-Mead |
 | **Objective** | RMSE between simulated and observed capacity curves |
-| **Calibration RMSE** | Computed at runtime — see `ml/models/saved/sim_calibrated_params.json` |
+| **Calibration RMSE** | Computed at runtime — see `ml/models/saved/sim_calibrated_params.json` (`0.04640 Ah`) |
+| **Calibration horizon** | 168 discharge cycles (`n_cycles_used: 168`) |
 | **Calibration conditions** | ~24 °C, 0.5C charge, 2C discharge, 2.7–4.2 V, full DoD |
 
 ---
@@ -100,9 +101,8 @@ the near-linear region observed in NASA data.
 
 ## Output Labels
 
-- **CALIBRATION_CONDITIONS**: Conditions match the NASA calibration setup (± tolerances).
-- **MODEL_EXTRAPOLATION**: Conditions are outside the calibration scope.
-  Results represent model predictions, not experimentally validated outcomes.
+- **CALIBRATION_CONDITIONS**: Both operating conditions match the NASA calibration setup (± tolerances) **and** simulated cycle count is within the 168-cycle calibration horizon (`n_cycles <= 168`).
+- **MODEL_EXTRAPOLATION**: Either operating conditions are outside the calibration scope **or** `n_cycles > 168` (beyond the calibration horizon). Results represent model predictions, not experimentally validated outcomes.
 
 ---
 

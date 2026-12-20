@@ -1,6 +1,6 @@
 # VoltSense AI — Makefile
 # Windows (PowerShell) compatible via GNU Make or nmake
-# If using PowerShell directly, see docs/windows_commands.md
+# If using PowerShell directly, see README.md
 
 PYTHON      := python
 PIP         := pip

@@ -74,24 +74,22 @@ The value `diff` is computed as `EOL_best − EOL_second` from simulator output.
 
 ## Example Output
 
+Computed via `backend.app.services.simulation_service.run_recommendation` at `T=25°C`, `discharge=1.0C`, `DoD=0.8`, `V=2.75–4.20 V`, `n_cycles_to_simulate=1000`, `max_charge_time_h=2.0`, `current_soh_pct=88.5`:
+
 ```json
 {
   "recommended_strategy": {
-    "name": "gentle_slow_charge",
-    "charge_c_rate": 0.3,
-    "estimated_eol_cycle": 847,
-    "rank": 1
+    "name": "standard_charge",
+    "charge_c_rate": 0.5,
+    "estimated_charge_time_h": 1.6,
+    "estimated_eol_cycle": 274,
+    "rank": 2
   },
-  "explanation": "Recommended strategy: 'gentle_slow_charge' (charge rate: 0.3C,
-    approx. charge time: 2.67 h). Under the calibrated simulation assumptions,
-    this strategy reaches estimated end-of-life at cycle 847.
-    Under the calibrated simulation assumptions, 'gentle_slow_charge' produces
-    an estimated 183 additional cycles compared with 'standard_charge'
-    (847 vs 664 cycles to EOL)."
+  "explanation": "Recommended strategy: 'standard_charge' (charge rate: 0.5C, approx. charge time: 1.60 h) (current SOH: 88.5%). Under the calibrated simulation assumptions, this strategy reaches estimated end-of-life at cycle 274. Under the calibrated simulation assumptions, 'standard_charge' produces an estimated 25 additional cycles compared with 'moderate_fast_charge' (274 vs 249 cycles to EOL). Time constraint applied: strategies requiring more than 2.00 h were excluded. Operating conditions: T=25°C, discharge=1.0C, DoD=80%, V=2.75–4.20 V. Scope: MODEL_EXTRAPOLATION. These results are model extrapolations — not validated against experimental data for these specific conditions. Do not interpret as proven real-world improvements."
 }
 ```
 
-*All numbers above are from actual simulation runs — not example values.*
+*Values above are actual simulator outputs under `ml/models/saved/sim_calibrated_params.json` (`MODEL_EXTRAPOLATION`).*
 
 ---
 

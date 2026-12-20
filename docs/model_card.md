@@ -48,29 +48,32 @@ NASA Ames Prognostics Data Repository.
 - Only 4 independent cells — a small dataset for learning generalisable patterns.
 - Laboratory conditions only. Real-world drive cycles, temperature variation,
   and partial state-of-charge operation are not represented.
-- B0018 has approximately 130 cycles vs ~600 for B0005–B0007.
+- 636 total processed discharge cycles: `B0005`, `B0006`, and `B0007` each have
+  168 discharge cycles (raw `cycle_index` up to 613 due to interleaved charge/impedance
+  cycles), and `B0018` has 132 discharge cycles (raw `cycle_index` up to 318).
 
 ---
 
 ## Model Architecture
 
-Three model tiers are trained and compared:
+Three model tiers are implemented and compared:
 
 ### Baselines
 - **Persistence (Last-Observed):** Predict SOH[n] = SOH[n-1].
 - **Linear Extrapolation:** Fit a linear trend on training cells, extrapolate to test cell.
 
-### Gradient Boosting (Primary)
-- **Backend:** XGBoost (if installed) or sklearn GradientBoostingRegressor.
-- **Input:** Cycle-level scalar features (up to 11 base + optional ICA/impedance features).
+### Gradient Boosting (Primary — Active Saved Artifacts)
+- **Backend:** XGBoost (optional, if installed) or `sklearn.ensemble.GradientBoostingRegressor` (used by both committed artifacts: `gb_soh.pkl` and `gb_rul.pkl`).
+- **Input:** Cycle-level scalar features (22 total: 11 base + 11 optional impedance/ICA/voltage-threshold features). Note: `impedance_re_ohm` and `impedance_rct_ohm` are missing in all NASA discharge rows and are consistently imputed to `0.0`.
 - **Output:** SOH (%) or RUL (cycles) — separate models per target.
 - **Hyperparameters:** Configurable in `ml/configs/model.yaml`.
 
-### LSTM (Deep Learning)
+### LSTM (Deep Learning — Implemented, Optional / Not Saved)
 - **Architecture:** 2-layer LSTM with dropout + linear regression head.
 - **Input:** Sliding window of `sequence_length` (default 30) consecutive cycle features.
 - **Output:** SOH (%) at the end of each window.
 - **Training controls:** Early stopping (patience=20), L2 weight decay, gradient clipping.
+- **Status:** Code and tests are implemented; `torch` is commented out in `requirements.txt` and no `lstm_soh.pkl` artifact is currently committed.
 
 ---
 

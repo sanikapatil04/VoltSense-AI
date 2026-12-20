@@ -19,7 +19,7 @@ Service health check.
   "version": "0.1.0",
   "db_connected": true,
   "soh_model_loaded": true,
-  "rul_model_loaded": false,
+  "rul_model_loaded": true,
   "simulation_ready": true
 }
 ```
@@ -34,7 +34,7 @@ Dataset and prediction statistics.
 ```json
 {
   "n_cells": 4,
-  "n_cycles_total": 2300,
+  "n_cycles_total": 636,
   "n_predictions_total": 0,
   "n_simulation_runs": 0,
   "n_recommendations": 0
@@ -224,15 +224,21 @@ For `custom`, provide `charge_c_rate`, `discharge_c_rate`, `temperature_c`,
 {
   "request_id": "uuid",
   "scenario_label": "MODEL_EXTRAPOLATION",
-  "n_cycles": 1000,
-  "eol_cycle": 742,
-  "final_soh_pct": 60.3,
+  "n_cycles": 600,
+  "eol_cycle": 128,
+  "final_soh_pct": 0.0,
   "cycles": [0, 1, ...],
-  "capacity_ah": [2.0, 1.9997, ...],
-  "soh_pct": [100.0, 99.98, ...],
-  "result_type": "MODEL_SIMULATION"
+  "capacity_ah": [2.0, 1.9953, ...],
+  "soh_pct": [100.0, 99.76, ...],
+  "calibration_horizon_cycles": 168,
+  "result_type": "MODEL_SIMULATION",
+  "scope_note": "Operating conditions match the NASA calibration setup (~24 °C, 0.5C charge, 2C discharge, full DoD), but simulating 600 cycles extrapolates beyond the 168-cycle calibration horizon."
 }
 ```
+
+`scenario_label` is `CALIBRATION_CONDITIONS` **only** when both operating
+conditions match the NASA calibration setup and `n_cycles <= calibration_horizon_cycles`
+(168 cycles). Otherwise it is `MODEL_EXTRAPOLATION`.
 
 ---
 
@@ -259,11 +265,11 @@ Intelligent charging recommendation.
 {
   "request_id": "uuid",
   "recommended_strategy": {
-    "name": "gentle_slow_charge",
-    "charge_c_rate": 0.3,
-    "estimated_charge_time_h": 2.67,
-    "estimated_eol_cycle": 847,
-    "rank": 1
+    "name": "standard_charge",
+    "charge_c_rate": 0.5,
+    "estimated_charge_time_h": 1.6,
+    "estimated_eol_cycle": 274,
+    "rank": 2
   },
   "explanation": "Recommended strategy: ...",
   "constraint_applied": true,
@@ -297,6 +303,20 @@ All errors return a consistent JSON structure:
 
 ## Running the API
 
+### Local development (SQLite, no Docker required)
+
+```powershell
+# Configure .env with DATABASE_URL=sqlite:///./voltsense_dev.db
+python scripts/init_sqlite_db.py
+# Optional if data/processed/discharge_cycles.parquet exists:
+python scripts/populate_cycles.py
+
+# Start API
+uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+### PostgreSQL / Docker Compose
+
 ```powershell
 # Start PostgreSQL
 docker compose -f infra/docker-compose.yml up -d postgres
@@ -310,6 +330,6 @@ python scripts/seed_db.py
 # Start API (development)
 uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
 
-# Or via Docker Compose (production)
-docker compose -f infra/docker-compose.yml up
+# Or via Docker Compose (full stack)
+docker compose -f infra/docker-compose.yml up -d --build
 ```

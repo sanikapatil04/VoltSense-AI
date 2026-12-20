@@ -1,8 +1,8 @@
 # VoltSense AI — AWS Deployment Guide
 
-> **Important:** Do not deploy to paid AWS services without explicit approval.
-> This guide is for reference. The local Docker Compose deployment remains the
-> primary working setup.
+> **Important:** This is a **planned / reference deployment guide only** — VoltSense AI
+> is not currently deployed to AWS. Do not deploy to paid AWS services without explicit approval.
+> The local SQLite development setup and Docker Compose setup remain the working configurations.
 
 ---
 
@@ -36,7 +36,7 @@ curl -fsSL https://get.docker.com | sh
 sudo usermod -aG docker ubuntu
 
 # 3. Clone repository
-git clone https://github.com/your-org/VoltSense-AI.git
+git clone https://github.com/sanikapatil04/VoltSense-AI.git
 cd VoltSense-AI
 
 # 4. Set environment variables

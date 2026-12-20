@@ -22,8 +22,8 @@
 **Narration:**  
 > "The Overview page shows the system status — database connection, model availability, and
 > simulation readiness — all from the live backend API. No hardcoded data here.
-> We have four NASA PCoE LiCoO₂ cells loaded: B0005 through B0018, with over 2300 discharge
-> cycles total."
+> We have four NASA PCoE LiCoO₂ cells loaded: B0005 through B0018, with 636 discharge
+> cycles total (raw cycle indices up to 613)."
 
 **Highlight:** System status indicators (green dots), cell cards with cycle counts.
 
@@ -34,8 +34,8 @@
 **Action:** Navigate to Battery Explorer, select B0005  
 **Narration:**  
 > "In the Battery Explorer, I select cell B0005. This shows the actual experimental SOH curve
-> from the NASA dataset — not simulated data. You can see the characteristic degradation from
-> 100% to around 72% over approximately 600 cycles.
+> from the NASA dataset — not simulated data. You can see the degradation from ~100% down to
+> below the 70% EOL threshold at cycle index 603, ending at ~71.8% at cycle index 613.
 > The EOL threshold is configurable — here at 70%. The red dashed line marks end-of-life.
 > The capacity curve below shows the raw measured discharge capacity in ampere-hours."
 
@@ -66,8 +66,8 @@
 **Narration:**  
 > "The recommendation engine evaluates five charging strategies from 0.3C to 3C, runs the
 > simulator for each, and ranks them by estimated cycle life. With a 2-hour charge time
-> constraint, the rapid charge strategy is filtered out.
-> The recommended strategy is 'gentle slow charge' at 0.3C. The explanation reads:
+> constraint, the slow gentle_slow_charge strategy (2.67 h) is filtered out.
+> The recommended strategy is selected dynamically based on the operating conditions and time constraint. The explanation reads:
 > [quote actual explanation from screen showing computed cycle difference].
 > This value is computed dynamically — it changes if you adjust the operating conditions."
 
@@ -93,7 +93,8 @@
 **Screen:** Overview page or architecture diagram  
 **Narration:**  
 > "VoltSense AI: genuine battery health intelligence, honest about its scope, and ready for
-> extension to larger datasets and pack-level integration. All 170 automated tests pass.
+> extension to larger datasets and pack-level integration. All 272 backend/ML tests pass
+> (9 skipped for optional PyTorch/ONNX env) and 8 frontend unit tests pass.
 > The complete source code and documentation are available in the repository."
 
 ---
@@ -101,8 +102,7 @@
 ## Technical Setup for Recording
 
 ```powershell
-# Start backend
-docker compose -f infra/docker-compose.yml up -d postgres
+# Start backend (SQLite local dev — or start Postgres via Docker Compose)
 uvicorn backend.app.main:app --port 8000 --reload
 
 # Start frontend

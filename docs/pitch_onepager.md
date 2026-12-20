@@ -29,14 +29,14 @@ VoltSense AI is an end-to-end battery intelligence platform that combines:
 
 | Layer | Approach |
 |-------|----------|
-| Data | NASA PCoE B0005–B0018, 4 LiCoO₂ 18650 cells, ~2300 discharge cycles |
+| Data | NASA PCoE B0005–B0018, 4 LiCoO₂ 18650 cells, 636 discharge cycles (raw indices up to 613) |
 | SOH formula | Q_current / Q_initial × 100% — reproducible, documented |
 | Validation | Leave-One-Cell-Out — no random cycle splits (data leakage prevention) |
-| ML models | Gradient Boosting (XGBoost) + 2-layer LSTM with early stopping |
-| Simulation | Arrhenius + power-law, scipy.optimize calibration vs NASA curves |
+| ML models | `sklearn` GradientBoostingRegressor (active saved models); XGBoost & 2-layer PyTorch LSTM optional |
+| Simulation | Arrhenius + power-law, scipy.optimize calibration vs NASA curves (168-cycle horizon) |
 | Recommendation | Dynamic simulation ranking across 5 C-rate strategies |
-| Backend | FastAPI + PostgreSQL + Alembic + MLflow |
-| Edge | ONNX export + CPU inference benchmark |
+| Backend | FastAPI + SQLAlchemy/Alembic (SQLite dev / PostgreSQL Docker) + optional MLflow |
+| Edge | Optional ONNX export + CPU inference benchmark script (software-only, not embedded) |
 | Frontend | React + Recharts — all data from API, nothing hardcoded |
 
 ---
@@ -73,8 +73,8 @@ API and dashboard — with honest labelling of experimental results vs extrapola
 
 ## Feasibility
 
-- Complete working prototype: 170 automated tests pass.
-- Backend runs locally with Docker Compose in under 5 minutes.
+- Complete working prototype: **272** Python tests pass (`9` skipped for optional PyTorch/ONNX env) and **8** frontend unit tests pass.
+- Backend runs locally with SQLite (no Docker required) or with PostgreSQL via Docker Compose.
 - Frontend builds and connects to real API — no mock data.
 - Dataset is public domain (NASA PCoE).
 - All dependencies are open-source.
@@ -105,4 +105,4 @@ Steps demonstrated in the 3-minute video script (see below):
 
 ---
 
-*VoltSense AI · KPIT Sparkle 2026 · Team submission*
+*VoltSense AI · KPIT Sparkle submission*
